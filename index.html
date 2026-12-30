@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shelf Notes</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4338ca">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef0f7;--card:#fff;--ink:#1d2140;--mute:#5d6283;--line:#cdd1e3;--acc:#4338ca;--on:#fff;--show:#0f766e;--book:#a21c5b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15172a;--card:#20233c;--ink:#eceefa;--mute:#a4a9c8;--line:#3a3e61;--acc:#a5b4fc;--on:#15172a;--show:#5eead4;--book:#f9a8d4;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15172a;--card:#20233c;--ink:#eceefa;--mute:#a4a9c8;--line:#3a3e61;--acc:#a5b4fc;--on:#15172a;--show:#5eead4;--book:#f9a8d4;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 14px 100px}
+h1{font-weight:800;font-size:2rem;margin:4px 0 12px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
+button{width:auto;cursor:pointer}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:800}
+.row{display:flex;gap:8px;margin-top:8px}
+.note{display:block;width:100%;text-align:left;margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-left:6px solid var(--show)}
+.note.Book{border-left-color:var(--book)}
+.note b{font-size:1.15rem;overflow-wrap:anywhere}
+.score{grid-row:span 3;font-size:2rem;font-weight:800;color:var(--acc);align-self:center}
+.score small{font-size:.8rem;color:var(--mute)}
+.note span{color:var(--mute);font-size:.9rem;overflow-wrap:anywhere}
+#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:14px 22px}
+dialog{width:min(560px,94vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+label{display:block;margin-top:10px;font-size:.9rem;color:var(--mute)}
+details{margin-top:28px;color:var(--mute)}
+#sg button{display:block;width:100%;text-align:left;margin-top:4px}
+</style></head><body>
+<main>
+<h1>Shelf Notes</h1>
+<input id="q" type="search" placeholder="Search title, notes, or a score like 9/10" aria-label="Search">
+<div class="row">
+<select id="ft" aria-label="Type"><option value="">Shows and books</option><option>Show</option><option>Book</option></select>
+<select id="fs" aria-label="Status"><option value="">Any status</option><option>Finished</option><option>In progress</option><option>Want to</option><option>Dropped</option></select>
+<select id="fr" aria-label="Score"><option value="">Any score</option></select>
+</div>
+<div class="row"><select id="sort" aria-label="Sort">
+<option value="new">Newest added</option><option value="old">Oldest added</option>
+<option value="hi">Highest score</option><option value="lo">Lowest score</option>
+<option value="az">Title A to Z</option><option value="za">Title Z to A</option>
+<option value="date">Date finished</option></select></div>
+<p id="count"></p>
+<div id="list"></div>
+<p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>.</small></p>
+<details><summary>Backup and restore</summary>
+<p>Your notes are saved only in this browser. Copy the backup text somewhere safe now and then.</p>
+<textarea id="bk" rows="4" aria-label="Backup text"></textarea>
+<div class="row"><button id="exp">Copy backup</button><button id="imp">Restore from text</button></div>
+<p id="msg" role="status"></p><p><a href="privacy.html">Privacy policy</a></p></details>
+</main>
+<button id="add" class="pri">Add note</button>
+<dialog id="dlg"><form id="f" method="dialog">
+<label>Name<input name="title" required autocomplete="off"></label><div id="sg"></div>
+<div class="row"><label>Type<select name="type"><option>Show</option><option>Book</option></select></label>
+<label>Score<select name="score"><option value="">Not scored</option></select></label></div>
+<label>Status<select name="status"><option>Finished</option><option>In progress</option><option>Want to</option><option>Dropped</option></select></label>
+<label>Liked it?<select name="liked"><option value="">Not sure</option><option>Liked</option><option>Didn’t like</option></select></label>
+<label>Author or creator<input name="by"></label>
+<label>Genre<input name="genre"></label>
+<label>Season, episode or page<input name="where"></label>
+<label>Date finished<input name="date" type="date"></label>
+<label>Notes<textarea name="notes" rows="4"></textarea></label>
+<div class="row"><button class="pri">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id),f=$('f'),KEY='shelfNotes';
+let items=[],editing=null,armed=false;
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+for(let i=10;i>0;i--){$('fr').add(new Option(i+'/10',i));f.score.add(new Option(i+'/10',i))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){$('count').textContent='Could not save on this device.';return false}return true}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+ let q=$('q').value.trim().toLowerCase();
+ const m=q.match(/^(10|[1-9])\s*\/\s*10$/);
+ const r=items.filter(x=>(!$('ft').value||x.type===$('ft').value)&&(!$('fs').value||x.status===$('fs').value)&&(!$('fr').value||x.score===$('fr').value)&&
+  (m?x.score===m[1]:[x.title,x.by,x.genre,x.notes,x.status,x.type,x.liked].join(' ').toLowerCase().includes(q)));
+ const s=$('sort').value,n=x=>x.score?+x.score:null;
+ r.sort((a,b)=>{
+  if(s==='az')return a.title.localeCompare(b.title);
+  if(s==='za')return b.title.localeCompare(a.title);
+  if(s==='old')return a.id-b.id;
+  if(s==='date')return (b.date||'').localeCompare(a.date||'');
+  if(s==='hi'||s==='lo'){if(n(a)===null||n(b)===null)return (n(a)===null)-(n(b)===null);return s==='hi'?n(b)-n(a):n(a)-n(b)}
+  return b.id-a.id});
+ $('count').textContent=items.length?r.length+' of '+items.length+' shown':'No notes yet. Tap “Add note” to log your first show or book.';
+ $('list').replaceChildren(...r.map(x=>{
+  const b=el('button','','note '+x.type),sc=el('div',x.score||'–','score');
+  sc.append(el('small','/10'));
+  b.append(el('b',x.title),sc,el('span',[x.type,x.status,x.liked,x.by,x.genre,x.where,x.date].filter(Boolean).join(', ')),el('span',x.notes.slice(0,100)));
+  b.onclick=()=>open(x);return b}));
+}
+function open(x){editing=x;armed=false;f.reset();$('del').textContent='Delete';$('del').hidden=!x;
+ if(x)for(const k in x)if(f.elements[k])f.elements[k].value=x[k];$('dlg').showModal()}
+f.onsubmit=()=>{const d=Object.fromEntries(new FormData(f));if(editing)Object.assign(editing,d);else items.push({id:Date.now(),...d});save();render()};
+$('add').onclick=()=>open(null);
+$('cancel').onclick=()=>$('dlg').close();
+$('del').onclick=()=>{if(!armed){armed=true;$('del').textContent='Tap again to delete';return}items=items.filter(x=>x!==editing);save();$('dlg').close();render()};
+for(const id of ['q','ft','fs','fr','sort'])$(id).oninput=render;
+$('exp').onclick=async()=>{$('bk').value=JSON.stringify(items);try{await navigator.clipboard.writeText($('bk').value);$('msg').textContent='Backup copied.'}catch(e){$('bk').select();$('msg').textContent='Select the text above and copy it.'}};
+$('imp').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d))throw 0;
+ const have=new Set(items.map(x=>x.id));const add=d.filter(x=>x&&x.id&&typeof x.title==='string'&&!have.has(x.id)).map(x=>({type:'Show',score:'',notes:'',...x}));
+ items.push(...add);if(save())$('msg').textContent='Restored '+add.length+' notes.';render()}catch(e){$('msg').textContent='That is not a backup. Paste the whole copied text and try again.'}};
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script>
+</body></html>
