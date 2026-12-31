@@ -18,7 +18,7 @@ input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card
 button{width:auto;cursor:pointer}
 .pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:800}
 .row{display:flex;gap:8px;margin-top:8px}
-.note{display:block;width:100%;text-align:left;margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-left:6px solid var(--show)}
+.note{display:grid;width:100%;text-align:left;margin-top:10px;grid-template-columns:1fr auto;gap:2px 12px;border-left:6px solid var(--show)}
 .note.Book{border-left-color:var(--book)}
 .note b{font-size:1.15rem;overflow-wrap:anywhere}
 .score{grid-row:span 3;font-size:2rem;font-weight:800;color:var(--acc);align-self:center}
@@ -29,12 +29,38 @@ dialog{width:min(560px,94vw);background:var(--bg);color:var(--ink);border:1px so
 label{display:block;margin-top:10px;font-size:.9rem;color:var(--mute)}
 details{margin-top:28px;color:var(--mute)}
 #sg button{display:block;width:100%;text-align:left;margin-top:4px}
+#sg button{display:flex;gap:10px;align-items:center}
+img.cv{width:44px;height:64px;object-fit:cover;border-radius:6px}
+header{background:linear-gradient(120deg,#4338ca,#a21c5b);color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:10px}
+header h1{margin:0}header p{margin:4px 0 0}
+.note{grid-template-columns:auto 1fr auto;align-items:center}
+.note .cv{grid-row:span 3}.note b,.note>span{grid-column:2}.note .score{grid-column:3;grid-row:1/span 3;border-radius:12px;padding:4px 10px;color:#fff;background:#6b7280}
+.note .score small{color:#fff}.score.hi{background:#15803d}.score.mid{background:#b45309}.score.lo{background:#b91c1c}
+.note .st{justify-self:start;border-radius:99px;padding:0 10px;color:#fff;background:#4338ca}
+.note .st.Finished{background:#0f766e}.note .st.Want{background:#7e22ce}.note .st.Dropped{background:#4b5563}
+main{padding-top:12px}
+header{background:linear-gradient(135deg,#312e81,#6d28d9 55%,#be185d);padding:20px 18px 40px;border-radius:24px;position:relative;overflow:hidden}
+header h1{font-size:2.4rem;letter-spacing:-.02em}
+header::after{content:"";position:absolute;right:18px;bottom:0;width:96px;height:58px;background:linear-gradient(90deg,#5eead4 14px,#0000 14px 18px,#fde68a 18px 36px,#0000 36px 40px,#f9a8d4 40px 50px,#0000 50px 54px,#fff 54px 76px,#0000 76px 80px,#a5b4fc 80px);border-radius:4px 4px 0 0;opacity:.85}
+header p{max-width:calc(100% - 110px)}
+#q{position:relative;display:block;width:calc(100% - 24px);margin:-24px auto 0;border-radius:99px;padding:14px 20px;border:0;box-shadow:0 6px 18px #1d214033}
+main>.row select{border-radius:99px;font-size:.85rem;padding:8px 10px}
+#rand{width:100%;border:2px dashed var(--acc);color:var(--acc);background:none;border-radius:99px;font-weight:800}
+#count{color:var(--mute);font-size:.85rem;margin:14px 4px 4px}
+.note{border-width:0 0 0 6px;border-radius:18px;padding:14px;box-shadow:0 3px 12px #1d21401f;margin-top:12px}
+.note:active{transform:scale(.98)}
+i.cv{display:grid;place-items:center;font-style:normal;font-size:1.5rem;background:var(--bg)}
+#add{border-radius:99px;border:0;background:linear-gradient(135deg,#4338ca,#be185d);color:#fff;box-shadow:0 8px 20px #4338ca66}
+html{background:var(--bg)}
+body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,transparent 45%),radial-gradient(circle at 100% 35%,#f472b64d,transparent 45%),radial-gradient(circle at 0 90%,#2dd4bf4d,transparent 45%),var(--bg);background-attachment:fixed}
+#q{margin:0;width:100%}header{padding-bottom:20px}header::after{height:44px}
+.rec{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin-top:10px}
 </style></head><body>
 <main>
-<h1>Shelf Notes</h1>
+<header><h1>Shelf Notes</h1><p id="stats"></p></header>
 <input id="q" type="search" placeholder="Search title, notes, or a score like 9/10" aria-label="Search">
 <div class="row">
-<select id="ft" aria-label="Type"><option value="">Shows and books</option><option>Show</option><option>Book</option></select>
+<select id="ft" aria-label="Type"><option value="">All types</option><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select>
 <select id="fs" aria-label="Status"><option value="">Any status</option><option>Finished</option><option>In progress</option><option>Want to</option><option>Dropped</option></select>
 <select id="fr" aria-label="Score"><option value="">Any score</option></select>
 </div>
@@ -42,10 +68,10 @@ details{margin-top:28px;color:var(--mute)}
 <option value="new">Newest added</option><option value="old">Oldest added</option>
 <option value="hi">Highest score</option><option value="lo">Lowest score</option>
 <option value="az">Title A to Z</option><option value="za">Title Z to A</option>
-<option value="date">Date finished</option></select></div>
-<p id="count"></p>
+<option value="fav">Favourites first</option><option value="date">Date finished</option></select></div>
+<div class="row"><button id="rand">Recommend me something</button></div><p id="net"></p><p id="count"></p>
 <div id="list"></div>
-<p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>.</small></p>
+<p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>. Anime ideas from <a href="https://anilist.co">AniList</a>.</small></p>
 <details><summary>Backup and restore</summary>
 <p>Your notes are saved only in this browser. Copy the backup text somewhere safe now and then.</p>
 <textarea id="bk" rows="4" aria-label="Backup text"></textarea>
@@ -54,8 +80,10 @@ details{margin-top:28px;color:var(--mute)}
 </main>
 <button id="add" class="pri">Add note</button>
 <dialog id="dlg"><form id="f" method="dialog">
-<label>Name<input name="title" required autocomplete="off"></label><div id="sg"></div>
-<div class="row"><label>Type<select name="type"><option>Show</option><option>Book</option></select></label>
+<label>Name<input name="title" required autocomplete="off"></label><div id="sg"></div><p id="cz"></p><input type="hidden" name="tvid"><input type="hidden" name="cover"><input type="hidden" name="range">
+<div id="epbox" hidden><label>Episode (<span id="rg"></span>)<select id="ep"></select></label><div class="row"><button type="button" id="next">Watched next episode</button></div></div>
+<label>Favourite<select name="fav"><option value="">No</option><option value="★">★ Yes</option></select></label>
+<div class="row"><label>Type<select name="type"><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select></label>
 <label>Score<select name="score"><option value="">Not scored</option></select></label></div>
 <label>Status<select name="status"><option>Finished</option><option>In progress</option><option>Want to</option><option>Dropped</option></select></label>
 <label>Liked it?<select name="liked"><option value="">Not sure</option><option>Liked</option><option>Didn’t like</option></select></label>
@@ -66,6 +94,11 @@ details{margin-top:28px;color:var(--mute)}
 <label>Notes<textarea name="notes" rows="4"></textarea></label>
 <div class="row"><button class="pri">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
 </form></dialog>
+<dialog id="rdlg"><h2>Recommendations</h2>
+<div class="row"><select id="rt" aria-label="Kind"><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select>
+<select id="rg2" aria-label="Genre"><option>Fantasy</option><option>Action</option><option>Adventure</option><option>Romance</option><option>Mystery</option><option>Sci-Fi</option><option>Comedy</option><option>Horror</option><option>Drama</option><option>Thriller</option><option>Historical</option><option>Psychological</option></select></div>
+<div class="row"><button type="button" id="go" class="pri">Get ideas</button><button type="button" id="rclose">Close</button></div>
+<div id="recs"></div><p><a id="rr" target="_blank" rel="noopener" hidden></a></p></dialog>
 <script>
 const $=id=>document.getElementById(id),f=$('f'),KEY='shelfNotes';
 let items=[],editing=null,armed=false;
@@ -80,6 +113,7 @@ function render(){
   (m?x.score===m[1]:[x.title,x.by,x.genre,x.notes,x.status,x.type,x.liked].join(' ').toLowerCase().includes(q)));
  const s=$('sort').value,n=x=>x.score?+x.score:null;
  r.sort((a,b)=>{
+  if(s==='fav')return (b.fav?1:0)-(a.fav?1:0)||b.id-a.id;
   if(s==='az')return a.title.localeCompare(b.title);
   if(s==='za')return b.title.localeCompare(a.title);
   if(s==='old')return a.id-b.id;
@@ -87,14 +121,15 @@ function render(){
   if(s==='hi'||s==='lo'){if(n(a)===null||n(b)===null)return (n(a)===null)-(n(b)===null);return s==='hi'?n(b)-n(a):n(a)-n(b)}
   return b.id-a.id});
  $('count').textContent=items.length?r.length+' of '+items.length+' shown':'No notes yet. Tap “Add note” to log your first show or book.';
+ stats();
  $('list').replaceChildren(...r.map(x=>{
-  const b=el('button','','note '+x.type),sc=el('div',x.score||'–','score');
+  const b=el('button','','note '+x.type),sc=el('div',x.score||'–','score '+(!x.score?'':x.score>=8?'hi':x.score>=5?'mid':'lo'));
   sc.append(el('small','/10'));
-  b.append(el('b',x.title),sc,el('span',[x.type,x.status,x.liked,x.by,x.genre,x.where,x.date].filter(Boolean).join(', ')),el('span',x.notes.slice(0,100)));
+  b.append(x.cover?pic(x.cover):el('i',/Show|Anime/.test(x.type)?'📺':'📖'),el('b',(x.fav?'★ ':'')+x.title),sc,el('span',x.status,'st '+x.status.split(' ')[0]),el('span',[x.by,x.genre,x.where,x.range,x.date,(x.notes||'').slice(0,80)].filter(Boolean).join(', ')));
   b.onclick=()=>open(x);return b}));
 }
-function open(x){editing=x;armed=false;f.reset();$('del').textContent='Delete';$('del').hidden=!x;
- if(x)for(const k in x)if(f.elements[k])f.elements[k].value=x[k];$('dlg').showModal()}
+function open(x){editing=x;armed=false;f.reset();f.tvid.value=f.cover.value=f.range.value='';EP.hidden=true;$('del').textContent='Delete';$('del').hidden=!x;
+ if(x)for(const k in x)if(f.elements[k])f.elements[k].value=x[k];$('dlg').showModal();loadEps();czShow()}
 f.onsubmit=()=>{const d=Object.fromEntries(new FormData(f));if(editing)Object.assign(editing,d);else items.push({id:Date.now(),...d});save();render()};
 $('add').onclick=()=>open(null);
 $('cancel').onclick=()=>$('dlg').close();
@@ -104,6 +139,68 @@ $('exp').onclick=async()=>{$('bk').value=JSON.stringify(items);try{await navigat
 $('imp').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d))throw 0;
  const have=new Set(items.map(x=>x.id));const add=d.filter(x=>x&&x.id&&typeof x.title==='string'&&!have.has(x.id)).map(x=>({type:'Show',score:'',notes:'',...x}));
  items.push(...add);if(save())$('msg').textContent='Restored '+add.length+' notes.';render()}catch(e){$('msg').textContent='That is not a backup. Paste the whole copied text and try again.'}};
+
+const sg=$('sg');let timer,seq=0;
+function show(list){sg.replaceChildren(...list.map(s=>{const b=el('button','');if(s.cover)b.append(pic(s.cover));b.append(el('span',[s.title,s.by||s.genre,s.year].filter(Boolean).join(', ')));b.type='button';
+ b.onclick=()=>{f.title.value=s.title;if(s.by&&!f.by.value)f.by.value=s.by;if(s.genre&&!f.genre.value)f.genre.value=s.genre;f.tvid.value=s.tvid||'';f.cover.value=s.cover||'';f.range.value=s.range||'';seq++;sg.replaceChildren();loadEps()};return b}))}
+function suggest(){clearTimeout(timer);const q=f.title.value.trim(),low=q.toLowerCase(),web=f.type.value==='Web novel',book=/Book|Novel/i.test(f.type.value),my=++seq;
+ if(q.length<2)return show([]);
+ const own=items.filter(x=>x!==editing&&x.type===f.type.value&&x.title.toLowerCase().includes(low)).slice(0,3);show(own);
+ if(web)return show([...own,...wn('').filter(w=>w.title.toLowerCase().includes(low))]);
+ timer=setTimeout(async()=>{try{
+  const u=book?'https://openlibrary.org/search.json?limit=5&fields=title,author_name,first_publish_year,cover_i,number_of_pages_median&q=':'https://api.tvmaze.com/search/shows?q=';
+  const d=await(await fetch(u+encodeURIComponent(q))).json();if(my!==seq)return;
+  const net=book?d.docs.map(x=>({title:x.title,by:x.author_name?.[0],year:x.first_publish_year,cover:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg':'',range:x.number_of_pages_median?x.number_of_pages_median+' pages':''})):d.slice(0,5).map(({show:x})=>({title:x.name,genre:x.genres.join(', '),year:x.premiered?.slice(0,4),tvid:x.id,cover:x.image?.medium?.replace('http:','https:')}));
+  show([...own,...net])}catch(e){}},350)}
+f.title.oninput=()=>{f.tvid.value=f.cover.value=f.range.value='';EP.hidden=true;suggest()};f.type.onchange=suggest;
+$('dlg').addEventListener('close',()=>{seq++;clearTimeout(timer);show([])});
+let eps=[];
+const ep=$('ep'),EP=$('epbox');
+async function loadEps(){const id=f.tvid.value;eps=[];EP.hidden=true;if(!id)return;
+ try{const d=await(await fetch('https://api.tvmaze.com/shows/'+id+'/episodes')).json();if(f.tvid.value!==id||!d.length)return;
+  eps=d.map(e=>({k:'S'+e.season+' E'+e.number,n:e.name}));
+  f.range.value=new Set(d.map(e=>e.season)).size+' seasons, '+d.length+' episodes';$('rg').textContent=f.range.value;
+  ep.replaceChildren(new Option('Choose episode',''),...eps.map(e=>new Option(e.k+', '+e.n,e.k)));ep.value=f.where.value;EP.hidden=false}catch(e){}}
+ep.onchange=()=>{if(ep.value)f.where.value=ep.value};
+$('next').onclick=()=>{const i=eps.findIndex(e=>e.k===f.where.value);if(eps[i+1]){f.where.value=ep.value=eps[i+1].k;f.status.value='In progress'}};
+function pic(src){const i=el('img','','cv');i.src=src;i.alt='';i.onerror=()=>i.style.visibility='hidden';return i}
+function stats(){const s=items.filter(x=>x.score),d=items.filter(x=>x.status==='Finished').length;
+ $('stats').textContent=items.length+' saved, '+d+' finished'+(s.length?', average '+(s.reduce((a,x)=>a+ +x.score,0)/s.length).toFixed(1)+'/10':'')}
+const net=()=>$('net').textContent=navigator.onLine?'':'Offline: suggestions are limited to your saved names.';onoffline=ononline=net;net();
+const WN=[['Mother of Learning','nobody103','Fantasy,Mystery,Adventure'],['Super Supportive','Sleyca','Sci-Fi,Fantasy,Drama'],['Beware of Chicken','Casualfarmer','Comedy,Fantasy'],['The Perfect Run','Void Herald','Sci-Fi,Comedy,Action'],['He Who Fights with Monsters','Shirtaloon','Fantasy,Action,Comedy'],['Azarinth Healer','Rhaegar','Fantasy,Action,Adventure'],['Defiance of the Fall','TheFirstDefier','Action,Fantasy,Sci-Fi'],['The Primal Hunter','Zogarth','Action,Fantasy'],['Delve','SenescentSoul','Fantasy,Adventure']];
+const wn=g=>WN.filter(w=>!g||w[2].split(',').includes(g)).map(w=>({title:w[0],by:w[1],genre:w[2].replaceAll(',',', ')}));
+const mix=a=>a.sort(()=>Math.random()-.5),pick=n=>Math.floor(Math.random()*n);
+async function find(t,g){
+ if(t==='Web novel')return wn(g);
+ if(t==='Anime'||t==='Light novel'){const ln=t==='Light novel',hist=g==='Historical';
+  const query='query($g:String,$tag:String,$p:Int){Page(page:$p,perPage:25){media(type:'+(ln?'MANGA,format:NOVEL':'ANIME')+',genre:$g,tag:$tag,sort:SCORE_DESC,isAdult:false){title{english romaji}genres episodes coverImage{medium}}}}';
+  const d=await(await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables:{[hist?'tag':'g']:hist?'Historical':g,p:1+pick(2)}})})).json();
+  return d.data.Page.media.map(m=>({title:m.title.english||m.title.romaji,genre:m.genres.join(', '),range:m.episodes?m.episodes+' episodes':'',cover:m.coverImage.medium}))}
+ if(t==='Show'){const d=await(await fetch('https://api.tvmaze.com/shows?page='+pick(3))).json(),tg={'Sci-Fi':'Science-Fiction',Historical:'History'}[g]||g;
+  return d.filter(s=>s.rating.average>=7&&s.genres.includes(tg)).map(s=>({title:s.name,genre:s.genres.join(', '),tvid:s.id,cover:s.image?.medium?.replace('http:','https:')}))}
+ const sub={'Sci-Fi':'science fiction',Historical:'historical fiction'}[g]||g.toLowerCase();
+ const q='subject:"'+sub+'"'+(t==='Novel'?' subject:"fiction"':'');
+ const d=await(await fetch('https://openlibrary.org/search.json?sort=rating&limit=25&offset='+pick(3)*25+'&fields=title,author_name,cover_i&q='+encodeURIComponent(q))).json();
+ return d.docs.map(x=>({title:x.title,by:x.author_name?.[0],genre:g,cover:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg':''}))}
+function royal(t,g){const tags={Fantasy:'fantasy',Action:'action',Adventure:'adventure',Romance:'romance',Mystery:'mystery','Sci-Fi':'sci_fi',Comedy:'comedy',Horror:'horror',Drama:'drama',Historical:'historical',Psychological:'psychological'};
+ const a=$('rr');a.hidden=t!=='Web novel'||!tags[g];a.href='https://www.royalroad.com/fictions/search?orderBy=rating&tagsAdd='+tags[g];a.textContent='Browse '+g+' on Royal Road'}
+let job=0;
+$('go').onclick=async()=>{const t=$('rt').value,g=$('rg2').value,my=++job,out=$('recs');royal(t,g);out.replaceChildren(el('p','Looking…'));
+ try{const have=new Set(items.map(x=>x.title.toLowerCase()));const list=mix((await find(t,g)).filter(r=>!have.has(r.title.toLowerCase()))).slice(0,5);
+  if(my!==job)return;
+  out.replaceChildren(...list.map(r=>{const d=el('div','','rec'),b=el('button','Add');b.type='button';
+   b.onclick=()=>{items.push({id:Date.now(),type:t,status:'Want to',score:'',notes:'',...r});if(save()){b.textContent='Added';b.disabled=true}render()};
+   const s=el('span',[r.title,r.by,r.genre].filter(Boolean).join(', '));s.append(el('br',''),czLink(t,r.title));
+   d.append(r.cover?pic(r.cover):el('i',''),s,b);return d}));
+  if(!list.length)out.replaceChildren(el('p','Nothing new found. Try another genre or tap again.'))}
+ catch(e){if(my===job)out.replaceChildren(el('p','Couldn’t get recommendations. Check your internet and try again.'))}};
+$('rt').onchange=$('rg2').onchange=()=>{job++;$('recs').replaceChildren();royal($('rt').value,$('rg2').value)};
+$('rand').onclick=()=>$('rdlg').showModal();
+$('rclose').onclick=()=>$('rdlg').close();
+const czUrl=(t,n)=>/Show|Anime/.test(t)?['ČSFD','https://www.csfd.cz/hledat/?q=']:['Databázi knih','https://www.databazeknih.cz/search?q='];
+function czLink(t,n){const [site,u]=czUrl(t),a=el('a','Find on '+(site==='ČSFD'?site:'Databáze knih'));a.href=u+encodeURIComponent(n);a.target='_blank';a.rel='noopener';return a}
+function czShow(){const n=f.title.value.trim();$('cz').replaceChildren(...(n?[czLink(f.type.value,n)]:[]))}
+f.addEventListener('input',czShow);f.addEventListener('change',czShow);$('sg').addEventListener('click',czShow);
 render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
