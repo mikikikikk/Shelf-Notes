@@ -55,6 +55,14 @@ html{background:var(--bg)}
 body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,transparent 45%),radial-gradient(circle at 100% 35%,#f472b64d,transparent 45%),radial-gradient(circle at 0 90%,#2dd4bf4d,transparent 45%),var(--bg);background-attachment:fixed}
 #q{margin:0;width:100%}header{padding-bottom:20px}header::after{height:44px}
 .rec{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin-top:10px}
+#list{columns:2 150px;column-gap:8px}#list.one{columns:1}
+.note{display:block;break-inside:avoid;margin:0 0 8px}.note>*{display:block;margin-bottom:4px}.note [hidden]{display:none}
+.note .cv{width:100%;height:auto;max-height:170px}.note i.cv{display:none}
+.note .score{display:inline-block;margin-right:6px;font-size:1rem;padding:0 8px}.note .st{display:inline-block;font-size:.8rem}
+.note.yellow{background:#fff3b0}.note.green{background:#d3f3c6}.note.blue{background:#cfe6fb}.note.pink{background:#fbd5e5}.note.purple{background:#e3d7fa}
+.note.yellow,.note.green,.note.blue,.note.pink,.note.purple{--ink:#202124;--mute:#3c4043;color:#202124}
+#take{width:100%;text-align:left;color:var(--mute);margin-top:8px;border-radius:99px;padding:12px 20px}
+#add{width:60px;height:60px;padding:0;border-radius:18px;font-size:2rem}
 </style></head><body>
 <main>
 <header><h1>Shelf Notes</h1><p id="stats"></p></header>
@@ -68,7 +76,9 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 <option value="new">Newest added</option><option value="old">Oldest added</option>
 <option value="hi">Highest score</option><option value="lo">Lowest score</option>
 <option value="az">Title A to Z</option><option value="za">Title Z to A</option>
-<option value="fav">Favourites first</option><option value="date">Date finished</option></select></div>
+<option value="date">Date finished</option></select></div>
+<button id="take">Take a note…</button>
+<div class="row"><button id="lay"></button><button id="view">Show archive</button></div>
 <div class="row"><button id="rand">Recommend me something</button></div><p id="net"></p><p id="count"></p>
 <div id="list"></div>
 <p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>. Anime ideas from <a href="https://anilist.co">AniList</a>.</small></p>
@@ -78,11 +88,12 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 <div class="row"><button id="exp">Copy backup</button><button id="imp">Restore from text</button></div>
 <p id="msg" role="status"></p><p><a href="privacy.html">Privacy policy</a></p></details>
 </main>
-<button id="add" class="pri">Add note</button>
+<button id="add" class="pri" aria-label="Add note">+</button>
 <dialog id="dlg"><form id="f" method="dialog">
-<label>Name<input name="title" required autocomplete="off"></label><div id="sg"></div><p id="cz"></p><input type="hidden" name="tvid"><input type="hidden" name="cover"><input type="hidden" name="range">
+<label>Name<input name="title" autocomplete="off"></label><div id="sg"></div><p id="cz"></p><input type="hidden" name="tvid"><input type="hidden" name="cover"><input type="hidden" name="range">
 <div id="epbox" hidden><label>Episode (<span id="rg"></span>)<select id="ep"></select></label><div class="row"><button type="button" id="next">Watched next episode</button></div></div>
-<label>Favourite<select name="fav"><option value="">No</option><option value="★">★ Yes</option></select></label>
+<label>Note colour<select name="color"><option value="">White / none</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="purple">Purple</option></select></label>
+<input type="hidden" name="archived"><label>Pin to top<select name="fav"><option value="">No</option><option value="★">📌 Yes</option></select></label>
 <div class="row"><label>Type<select name="type"><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select></label>
 <label>Score<select name="score"><option value="">Not scored</option></select></label></div>
 <label>Status<select name="status"><option>Finished</option><option>In progress</option><option>Want to</option><option>Dropped</option></select></label>
@@ -91,8 +102,8 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 <label>Genre<input name="genre"></label>
 <label>Season, episode or page<input name="where"></label>
 <label>Date finished<input name="date" type="date"></label>
-<label>Notes<textarea name="notes" rows="4"></textarea></label>
-<div class="row"><button class="pri">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
+<label>Notes<textarea name="notes" rows="4"></textarea></label><div class="row"><button type="button" id="tick">Add checkbox</button><button type="button" id="arch">Archive / restore</button></div>
+<div class="row"><button class="pri">Done</button><button type="button" id="cancel">Close</button><button type="button" id="del">Delete</button></div>
 </form></dialog>
 <dialog id="rdlg"><h2>Recommendations</h2>
 <div class="row"><select id="rt" aria-label="Kind"><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select>
@@ -101,7 +112,7 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 <div id="recs"></div><p><a id="rr" target="_blank" rel="noopener" hidden></a></p></dialog>
 <script>
 const $=id=>document.getElementById(id),f=$('f'),KEY='shelfNotes';
-let items=[],editing=null,armed=false;
+let items=[],editing=null,armed=false,arch=false;
 try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 for(let i=10;i>0;i--){$('fr').add(new Option(i+'/10',i));f.score.add(new Option(i+'/10',i))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){$('count').textContent='Could not save on this device.';return false}return true}
@@ -109,7 +120,7 @@ function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text
 function render(){
  let q=$('q').value.trim().toLowerCase();
  const m=q.match(/^(10|[1-9])\s*\/\s*10$/);
- const r=items.filter(x=>(!$('ft').value||x.type===$('ft').value)&&(!$('fs').value||x.status===$('fs').value)&&(!$('fr').value||x.score===$('fr').value)&&
+ const r=items.filter(x=>!!x.archived===arch&&(!$('ft').value||x.type===$('ft').value)&&(!$('fs').value||x.status===$('fs').value)&&(!$('fr').value||x.score===$('fr').value)&&
   (m?x.score===m[1]:[x.title,x.by,x.genre,x.notes,x.status,x.type,x.liked].join(' ').toLowerCase().includes(q)));
  const s=$('sort').value,n=x=>x.score?+x.score:null;
  r.sort((a,b)=>{
@@ -120,20 +131,23 @@ function render(){
   if(s==='date')return (b.date||'').localeCompare(a.date||'');
   if(s==='hi'||s==='lo'){if(n(a)===null||n(b)===null)return (n(a)===null)-(n(b)===null);return s==='hi'?n(b)-n(a):n(a)-n(b)}
   return b.id-a.id});
- $('count').textContent=items.length?r.length+' of '+items.length+' shown':'No notes yet. Tap “Add note” to log your first show or book.';
+ r.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));
+ $('count').textContent=items.length?r.length+' of '+items.length+' shown':'No notes yet. Tap “+” to log your first show or book.';
  stats();
  $('list').replaceChildren(...r.map(x=>{
-  const b=el('button','','note '+x.type),sc=el('div',x.score||'–','score '+(!x.score?'':x.score>=8?'hi':x.score>=5?'mid':'lo'));
+  const b=el('button','','note '+x.type+' '+(x.color||'')),sc=el('div',x.score||'–','score '+(!x.score?'':x.score>=8?'hi':x.score>=5?'mid':'lo'));
   sc.append(el('small','/10'));
-  b.append(x.cover?pic(x.cover):el('i',/Show|Anime/.test(x.type)?'📺':'📖'),el('b',(x.fav?'★ ':'')+x.title),sc,el('span',x.status,'st '+x.status.split(' ')[0]),el('span',[x.by,x.genre,x.where,x.range,x.date,(x.notes||'').slice(0,80)].filter(Boolean).join(', ')));
+  b.append(x.cover?pic(x.cover):el('i',/Show|Anime/.test(x.type)?'📺':'📖'),el('b',(x.fav?'📌 ':'')+x.title),sc,el('span',x.status,'st '+x.status.split(' ')[0]),el('span',[x.by,x.genre,x.where,x.range,x.date].filter(Boolean).join(', ')));
+  sc.hidden=!x.score;
+  (x.notes||'').split('\n').slice(0,8).forEach((line,i)=>{if(!line)return;const s=el('span',line);
+   if(/^[☐☑]/.test(line))s.onclick=e=>{e.stopPropagation();const L=x.notes.split('\n');L[i]=(line[0]==='☐'?'☑':'☐')+line.slice(1);x.notes=L.join('\n');save();render()};b.append(s)});
   b.onclick=()=>open(x);return b}));
 }
-function open(x){editing=x;armed=false;f.reset();f.tvid.value=f.cover.value=f.range.value='';EP.hidden=true;$('del').textContent='Delete';$('del').hidden=!x;
+function open(x){editing=x;armed=false;f.reset();f.tvid.value=f.cover.value=f.range.value=f.archived.value='';EP.hidden=true;$('del').textContent='Delete';$('del').hidden=!x;
  if(x)for(const k in x)if(f.elements[k])f.elements[k].value=x[k];$('dlg').showModal();loadEps();czShow()}
-f.onsubmit=()=>{const d=Object.fromEntries(new FormData(f));if(editing)Object.assign(editing,d);else items.push({id:Date.now(),...d});save();render()};
 $('add').onclick=()=>open(null);
 $('cancel').onclick=()=>$('dlg').close();
-$('del').onclick=()=>{if(!armed){armed=true;$('del').textContent='Tap again to delete';return}items=items.filter(x=>x!==editing);save();$('dlg').close();render()};
+$('del').onclick=()=>{if(!armed){armed=true;$('del').textContent='Tap again to delete';return}items=items.filter(x=>x!==editing);save();skip=true;$('dlg').close();render()};
 for(const id of ['q','ft','fs','fr','sort'])$(id).oninput=render;
 $('exp').onclick=async()=>{$('bk').value=JSON.stringify(items);try{await navigator.clipboard.writeText($('bk').value);$('msg').textContent='Backup copied.'}catch(e){$('bk').select();$('msg').textContent='Select the text above and copy it.'}};
 $('imp').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d))throw 0;
@@ -201,6 +215,18 @@ const czUrl=(t,n)=>/Show|Anime/.test(t)?['ČSFD','https://www.csfd.cz/hledat/?q=
 function czLink(t,n){const [site,u]=czUrl(t),a=el('a','Find on '+(site==='ČSFD'?site:'Databáze knih'));a.href=u+encodeURIComponent(n);a.target='_blank';a.rel='noopener';return a}
 function czShow(){const n=f.title.value.trim();$('cz').replaceChildren(...(n?[czLink(f.type.value,n)]:[]))}
 f.addEventListener('input',czShow);f.addEventListener('change',czShow);$('sg').addEventListener('click',czShow);
+let skip=false;
+f.onsubmit=null;
+$('dlg').addEventListener('close',()=>{const d=Object.fromEntries(new FormData(f));
+ if(!skip&&(d.title.trim()||d.notes.trim())){if(editing)Object.assign(editing,d);else items.push({id:Date.now(),...d});save()}
+ skip=false;editing=null;render()});
+$('take').onclick=()=>{open(null);f.notes.focus()};
+$('arch').onclick=()=>{f.archived.value=f.archived.value?'':'1';$('dlg').close()};
+$('view').onclick=()=>{arch=!arch;$('view').textContent=arch?'Back to notes':'Show archive';render()};
+let one=false;try{one=localStorage.getItem('shelfOne')==='1'}catch(e){}
+const layout=()=>{$('list').classList.toggle('one',one);$('lay').textContent=one?'Grid view':'List view'};
+$('lay').onclick=()=>{one=!one;try{localStorage.setItem('shelfOne',one?'1':'')}catch(e){}layout()};layout();
+$('tick').onclick=()=>{const t=f.notes;t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+'☐ ';t.focus()};
 render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
