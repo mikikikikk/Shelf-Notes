@@ -63,9 +63,35 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 .note.yellow,.note.green,.note.blue,.note.pink,.note.purple{--ink:#202124;--mute:#3c4043;color:#202124}
 #take{width:100%;text-align:left;color:var(--mute);margin-top:8px;border-radius:99px;padding:12px 20px}
 #add{width:60px;height:60px;padding:0;border-radius:18px;font-size:2rem}
+.look{margin-top:4px;font-size:.8rem;color:var(--mute)}.look summary{cursor:pointer}.look a{display:inline-block;margin:6px 14px 0 0;color:var(--mute)}
+#tabs{display:flex;margin:0 0 10px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);font-weight:800}
+#tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.note{touch-action:pan-y}[hidden]{display:none!important}
+body{background:var(--bg)}
+header{background:#4b2a9e;border-radius:14px;padding:14px 16px 8px}header::after{display:none}header p{max-width:none}
+header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height:auto;margin-top:6px}
+#add{background:#a21c5b;color:#fff;box-shadow:0 2px 6px #0005}
+.note{box-shadow:none;border:1px solid var(--line);border-top:5px solid var(--show)}.note.Book,.note.Novel,.note.Light,.note.Web{border-top-color:var(--book)}
+#rand{border-style:solid;border-width:1px;border-radius:10px}#take,#q,main>.row select{border-radius:10px}#q{box-shadow:none;border:1px solid var(--line)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 14px;columns:auto;margin-top:8px}
+#list .note{display:block;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);text-align:left;width:100%}
+.cover{display:block;position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:4px 12px 12px 4px;background:#cdeee8;color:#1d2140;padding:12px 10px 10px 20px;box-shadow:0 3px 8px #0003;margin-bottom:8px}
+.cover::before{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:10px;background:#0003}
+.Anime .cover{background:#e3d7fa}.Book .cover,.Novel .cover,.Light .cover,.Web .cover{background:#fbd5e5}
+.yellow .cover{background:#fff3b0}.green .cover{background:#d3f3c6}.blue .cover{background:#cfe6fb}.pink .cover{background:#fbd5e5}.purple .cover{background:#e3d7fa}
+#list .cover img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0}
+#list .ln{display:block;font-size:.85rem;color:#1d2140;margin-bottom:4px;overflow-wrap:anywhere}
+#list .badge{position:absolute;right:6px;bottom:6px;z-index:1;border-radius:8px;padding:1px 8px;color:#fff;font-weight:800;font-size:.85rem}
+#list .note b{display:block;font-size:1rem;line-height:1.25}#list .sub{display:block;font-size:.8rem;color:var(--mute)}
+#list.one{grid-template-columns:1fr}#list.one .note{display:grid;grid-template-columns:76px 1fr;column-gap:12px;align-content:start}#list.one .cover{grid-row:span 2;margin:0}#list.one .ln{font-size:.6rem}
+.sw{margin-top:10px;font-size:.9rem;color:var(--mute)}.sw div{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.sw input{appearance:none;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #8886;cursor:pointer}
+.sw input:checked{outline:3px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <main>
-<header><h1>Shelf Notes</h1><p id="stats"></p></header>
+<header><h1>Shelf Notes</h1><p id="stats"></p><svg class="shelf" viewBox="0 0 320 70" aria-hidden="true"><g stroke="#1d2140" stroke-width="2" stroke-linejoin="round"><path fill="#5eead4" d="M12 20h15v44H12z"/><path fill="#fde68a" d="M28 9h19l1 55H29z"/><path fill="#f9a8d4" d="M49 26h13v38H49z"/><path fill="#a5b4fc" d="M70 17l13-4 15 49-13 4z"/><path fill="#fff" d="M116 48h50v8h-50z"/><path fill="#5eead4" d="M112 56h56v8h-56z"/><path fill="#fde68a" d="M188 45h18v12q0 7-9 7t-9-7z"/><path fill="none" d="M206 48q10 0 8 7t-9 5M193 39q-5-5 0-10t0-10"/><path fill="#1d2140" d="M236 22h70v40h-70z"/><path fill="#a5b4fc" d="M242 28h46v28h-46z"/><path fill="none" stroke="#fff" d="M297 32v4M297 44v4"/><path fill="none" d="M255 22l-11-15M262 22l13-17"/></g><path stroke="#fde68a" stroke-width="5" stroke-linecap="round" d="M3 66h314"/></svg></header>
+<nav id="tabs" role="tablist"><button id="tn" role="tab" aria-selected="true">Notes</button><button id="ta" role="tab" aria-selected="false">Archive</button></nav>
 <input id="q" type="search" placeholder="Search title, notes, or a score like 9/10" aria-label="Search">
 <div class="row">
 <select id="ft" aria-label="Type"><option value="">All types</option><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select>
@@ -78,7 +104,7 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 <option value="az">Title A to Z</option><option value="za">Title Z to A</option>
 <option value="date">Date finished</option></select></div>
 <button id="take">Take a note…</button>
-<div class="row"><button id="lay"></button><button id="view">Show archive</button></div>
+<div class="row"><button id="lay"></button></div>
 <div class="row"><button id="rand">Recommend me something</button></div><p id="net"></p><p id="count"></p>
 <div id="list"></div>
 <p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>. Anime ideas from <a href="https://anilist.co">AniList</a>.</small></p>
@@ -92,7 +118,7 @@ body{min-height:100vh;background:radial-gradient(circle at 10% 0,#a78bfa55,trans
 <dialog id="dlg"><form id="f" method="dialog">
 <label>Name<input name="title" autocomplete="off"></label><div id="sg"></div><p id="cz"></p><input type="hidden" name="tvid"><input type="hidden" name="cover"><input type="hidden" name="range">
 <div id="epbox" hidden><label>Episode (<span id="rg"></span>)<select id="ep"></select></label><div class="row"><button type="button" id="next">Watched next episode</button></div></div>
-<label>Note colour<select name="color"><option value="">White / none</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="purple">Purple</option></select></label>
+<div class="sw" role="radiogroup" aria-label="Note colour">Note colour<div><input type="radio" name="color" value="" aria-label="Default" title="Default" style="background:#fff" checked><input type="radio" name="color" value="yellow" aria-label="Yellow" title="Yellow" style="background:#fff3b0"><input type="radio" name="color" value="green" aria-label="Green" title="Green" style="background:#d3f3c6"><input type="radio" name="color" value="blue" aria-label="Blue" title="Blue" style="background:#cfe6fb"><input type="radio" name="color" value="pink" aria-label="Pink" title="Pink" style="background:#fbd5e5"><input type="radio" name="color" value="purple" aria-label="Purple" title="Purple" style="background:#e3d7fa"></div></div>
 <input type="hidden" name="archived"><label>Pin to top<select name="fav"><option value="">No</option><option value="★">📌 Yes</option></select></label>
 <div class="row"><label>Type<select name="type"><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select></label>
 <label>Score<select name="score"><option value="">Not scored</option></select></label></div>
@@ -135,13 +161,17 @@ function render(){
  $('count').textContent=items.length?r.length+' of '+items.length+' shown':'No notes yet. Tap “+” to log your first show or book.';
  stats();
  $('list').replaceChildren(...r.map(x=>{
-  const b=el('button','','note '+x.type+' '+(x.color||'')),sc=el('div',x.score||'–','score '+(!x.score?'':x.score>=8?'hi':x.score>=5?'mid':'lo'));
-  sc.append(el('small','/10'));
-  b.append(x.cover?pic(x.cover):el('i',/Show|Anime/.test(x.type)?'📺':'📖'),el('b',(x.fav?'📌 ':'')+x.title),sc,el('span',x.status,'st '+x.status.split(' ')[0]),el('span',[x.by,x.genre,x.where,x.range,x.date].filter(Boolean).join(', ')));
-  sc.hidden=!x.score;
-  (x.notes||'').split('\n').slice(0,8).forEach((line,i)=>{if(!line)return;const s=el('span',line);
-   if(/^[☐☑]/.test(line))s.onclick=e=>{e.stopPropagation();const L=x.notes.split('\n');L[i]=(line[0]==='☐'?'☑':'☐')+line.slice(1);x.notes=L.join('\n');save();render()};b.append(s)});
-  b.onclick=()=>open(x);return b}));
+  const b=el('button','','note '+x.type+' '+(x.color||''));
+  const cov=el('span','','cover');
+  if(x.cover)cov.append(pic(x.cover));
+  else (x.notes||x.title).split('\n').slice(0,6).forEach((line,i)=>{if(!line)return;const s=el('span',line,'ln');
+   if(x.notes&&/^[☐☑]/.test(line))s.onclick=e=>{e.stopPropagation();const L=x.notes.split('\n');L[i]=(line[0]==='☐'?'☑':'☐')+line.slice(1);x.notes=L.join('\n');save();render()};cov.append(s)});
+  if(x.score)cov.append(el('span',x.score+'/10','badge '+(x.score>=8?'hi':x.score>=5?'mid':'lo')));
+  b.append(cov,el('b',(x.fav?'📌 ':'')+(x.title||'Untitled')),el('span',[x.type,x.status,x.where,x.date].filter(Boolean).join(', '),'sub'));
+  b.onclick=()=>open(x);
+  let sx=0,sy=0;b.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
+  b.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dy)<50){e.preventDefault();x.archived=x.archived?'':'1';save();render()}};
+  return b}));
 }
 function open(x){editing=x;armed=false;f.reset();f.tvid.value=f.cover.value=f.range.value=f.archived.value='';EP.hidden=true;$('del').textContent='Delete';$('del').hidden=!x;
  if(x)for(const k in x)if(f.elements[k])f.elements[k].value=x[k];$('dlg').showModal();loadEps();czShow()}
@@ -204,15 +234,22 @@ $('go').onclick=async()=>{const t=$('rt').value,g=$('rg2').value,my=++job,out=$(
   if(my!==job)return;
   out.replaceChildren(...list.map(r=>{const d=el('div','','rec'),b=el('button','Add');b.type='button';
    b.onclick=()=>{items.push({id:Date.now(),type:t,status:'Want to',score:'',notes:'',...r});if(save()){b.textContent='Added';b.disabled=true}render()};
-   const s=el('span',[r.title,r.by,r.genre].filter(Boolean).join(', '));s.append(el('br',''),czLink(t,r.title));
+   const s=el('span',[r.title,r.by,r.genre].filter(Boolean).join(', '));s.append(czLink(t,r.title));
    d.append(r.cover?pic(r.cover):el('i',''),s,b);return d}));
   if(!list.length)out.replaceChildren(el('p','Nothing new found. Try another genre or tap again.'))}
  catch(e){if(my===job)out.replaceChildren(el('p','Couldn’t get recommendations. Check your internet and try again.'))}};
 $('rt').onchange=$('rg2').onchange=()=>{job++;$('recs').replaceChildren();royal($('rt').value,$('rg2').value)};
 $('rand').onclick=()=>$('rdlg').showModal();
 $('rclose').onclick=()=>$('rdlg').close();
-const czUrl=(t,n)=>/Show|Anime/.test(t)?['ČSFD','https://www.csfd.cz/hledat/?q=']:['Databázi knih','https://www.databazeknih.cz/search?q='];
-function czLink(t,n){const [site,u]=czUrl(t),a=el('a','Find on '+(site==='ČSFD'?site:'Databáze knih'));a.href=u+encodeURIComponent(n);a.target='_blank';a.rel='noopener';return a}
+const SITES={
+ Show:['ČSFD|www.csfd.cz/hledat/?q=','IMDb|www.imdb.com/find/?q=','Trakt|trakt.tv/search?query='],
+ Anime:['ČSFD|www.csfd.cz/hledat/?q=','MyAnimeList|myanimelist.net/anime.php?q=','AniList|anilist.co/search/anime?search='],
+ Book:['Databáze knih|www.databazeknih.cz/search?q=','Goodreads|www.goodreads.com/search?q=','Open Library|openlibrary.org/search?q='],
+ 'Light novel':['Databáze knih|www.databazeknih.cz/search?q=','Novel Updates|www.novelupdates.com/?s=','AniList|anilist.co/search/manga?search='],
+ 'Web novel':['Royal Road|www.royalroad.com/fictions/search?title=','Novel Updates|www.novelupdates.com/?s=','Goodreads|www.goodreads.com/search?q=']};
+function czLink(t,n){const d=el('details','','look');d.append(el('summary','Look it up'));
+ for(const s of SITES[t]||SITES.Book){const [name,u]=s.split('|'),a=el('a',name);a.href='https://'+u+encodeURIComponent(n);a.target='_blank';a.rel='noopener';d.append(a)}
+ return d}
 function czShow(){const n=f.title.value.trim();$('cz').replaceChildren(...(n?[czLink(f.type.value,n)]:[]))}
 f.addEventListener('input',czShow);f.addEventListener('change',czShow);$('sg').addEventListener('click',czShow);
 let skip=false;
@@ -222,7 +259,8 @@ $('dlg').addEventListener('close',()=>{const d=Object.fromEntries(new FormData(f
  skip=false;editing=null;render()});
 $('take').onclick=()=>{open(null);f.notes.focus()};
 $('arch').onclick=()=>{f.archived.value=f.archived.value?'':'1';$('dlg').close()};
-$('view').onclick=()=>{arch=!arch;$('view').textContent=arch?'Back to notes':'Show archive';render()};
+const tab=v=>{arch=v;$('tn').setAttribute('aria-selected',!v);$('ta').setAttribute('aria-selected',v);$('take').hidden=$('add').hidden=$('rand').hidden=v;render()};
+$('tn').onclick=()=>tab(false);$('ta').onclick=()=>tab(true);
 let one=false;try{one=localStorage.getItem('shelfOne')==='1'}catch(e){}
 const layout=()=>{$('list').classList.toggle('one',one);$('lay').textContent=one?'Grid view':'List view'};
 $('lay').onclick=()=>{one=!one;try{localStorage.setItem('shelfOne',one?'1':'')}catch(e){}layout()};layout();
