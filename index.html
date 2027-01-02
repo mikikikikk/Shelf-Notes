@@ -3,9 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shelf Notes</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4338ca">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A notes-style tracker for shows and books. Add entries with a score from 1 to 10, status and notes, then search, filter and sort them. A watch list and reading log.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Playfair+Display:ital,wght@1,800&family=Lora:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef0f7;--card:#fff;--ink:#1d2140;--mute:#5d6283;--line:#cdd1e3;--acc:#4338ca;--on:#fff;--show:#0f766e;--book:#a21c5b;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15172a;--card:#20233c;--ink:#eceefa;--mute:#a4a9c8;--line:#3a3e61;--acc:#a5b4fc;--on:#15172a;--show:#5eead4;--book:#f9a8d4;color-scheme:dark}}
@@ -90,6 +89,38 @@ header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height
 .sw input:checked{outline:3px solid var(--acc);outline-offset:2px}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.parts button{min-width:46px}
 .prog{position:absolute;left:10px;right:0;top:0;height:6px;background:#0003;z-index:2}.prog i{display:block;height:100%;background:#15803d}
+#list.shelf{grid-template-columns:repeat(auto-fill,56px);grid-auto-rows:220px;gap:24px 6px;align-items:end;justify-content:center;padding-bottom:14px;background:repeating-linear-gradient(#0000 0 220px,#8a5a32 220px 234px,#0003 234px 238px,#0000 238px 244px)}
+#list.shelf .note{position:relative;width:56px;height:220px}#list.shelf .note:nth-child(3n){height:198px}#list.shelf .note:nth-child(4n+1){height:210px}
+#list.shelf .cover{position:absolute;inset:0;margin:0;padding:0;aspect-ratio:auto;border-radius:4px 4px 0 0;background:#1f4e5f;border-block:10px solid #d9b76a;box-shadow:inset -8px 0 10px #0005}
+#list.shelf .Anime .cover{background:#4b3670}#list.shelf :is(.Book,.Novel,.Light,.Web) .cover{background:#7a2e4e}
+#list.shelf .yellow .cover{background:#8a7008}#list.shelf .green .cover{background:#276b2c}#list.shelf .blue .cover{background:#1d5591}#list.shelf .pink .cover{background:#9c2f60}#list.shelf .purple .cover{background:#5b318c}
+#list.shelf .cover img{opacity:.35}#list.shelf .ln,#list.shelf .sub{display:none}
+#list.shelf .note b{position:absolute;z-index:1;top:18px;bottom:44px;left:0;right:0;margin:auto;width:1.5em;writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#list.shelf .badge{left:3px;right:3px;padding:0;text-align:center;font-size:.72rem}
+html:root[data-style=library]{--bg:#f3ead7;--card:#fffaf0;--ink:#2b1d12;--mute:#6f5a46;--line:#8a5a32;--acc:#8c2f1b;--on:#fffaf0}
+@media(prefers-color-scheme:dark){html:root[data-style=library]:not([data-theme=light]){--bg:#10231d;--card:#18322a;--ink:#f3ead7;--mute:#b5c2b4;--line:#6b4526;--acc:#e8b84a;--on:#10231d}}
+html:root[data-style=library][data-theme=dark]{--bg:#10231d;--card:#18322a;--ink:#f3ead7;--mute:#b5c2b4;--line:#6b4526;--acc:#e8b84a;--on:#10231d}
+html:root[data-style=library] body{font-family:Lora,Georgia,serif}
+html:root[data-style=library] header{background:none;color:var(--ink);text-align:center;border-block:4px double var(--acc);border-radius:0}
+html:root[data-style=library] h1,html:root[data-style=library] h2{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--acc)}
+html:root[data-style=library] .shelf:is(svg){display:none}
+html:root[data-style=library] :is(input,select,textarea,button,dialog,#q,#take,#rand){border-radius:2px}
+html:root[data-style=library] #add{background:var(--acc);color:var(--on);border:3px solid #d9b76a;border-radius:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html:root[data-style=library] #tabs{position:fixed;z-index:3;left:0;right:0;bottom:0;margin:0;background:#8a5a32;border:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+html:root[data-style=library] #tabs button{color:#fff6e0;border:0}html:root[data-style=library] #tabs button[aria-selected=true]{background:#f3ead7;color:#2b1d12}
+html:root[data-style=library] main{padding-bottom:160px}
+html:root[data-style=neon]{--bg:#0b0820;--card:#17123a;--ink:#f4f1ff;--mute:#b3a8e0;--line:#7b2ff7;--acc:#22e4ff;--on:#0b0820;color-scheme:dark}
+html:root[data-style=neon] header{background:#17123a;border:2px solid #ff3cac;box-shadow:0 0 18px #ff3cac99}html:root[data-style=neon] h1{color:#22e4ff;text-shadow:0 0 12px #22e4ff}html:root[data-style=neon] #add{background:#ff3cac;color:#0b0820;box-shadow:0 0 18px #ff3cac}
+html:root[data-style=sakura]{--bg:#fff0f5;--card:#fff;--ink:#4a1f33;--mute:#86506a;--line:#f2b6cd;--acc:#b8336a;--on:#fff;color-scheme:light}
+html:root[data-style=sakura] header{background:#ffd3e2;color:#4a1f33;border-radius:28px}html:root[data-style=sakura] :is(input,select,textarea,button,#q,#take,#rand){border-radius:99px}html:root[data-style=sakura] textarea{border-radius:18px}html:root[data-style=sakura] #add{background:#b8336a;border-radius:50%}
+html:root[data-style=terminal]{--bg:#050b05;--card:#0b160b;--ink:#7dff8a;--mute:#54c463;--line:#2f7a3a;--acc:#b6ff5c;--on:#050b05;color-scheme:dark}
+html:root[data-style=terminal] :is(body,input,select,textarea,button,h1,h2){font-family:ui-monospace,Menlo,Consolas,monospace}html:root[data-style=terminal] :is(input,select,textarea,button,dialog,header,#q,#take,#rand){border-radius:0}html:root[data-style=terminal] header{background:none;color:#7dff8a;border:1px dashed #2f7a3a}html:root[data-style=terminal] header .shelf{display:none}html:root[data-style=terminal] #add{background:#b6ff5c;color:#050b05}
+html:root[data-style=comic]{--bg:#ffe45c;--card:#fff;--ink:#141414;--mute:#3d3d3d;--line:#141414;--acc:#b3140a;--on:#fff;color-scheme:light}
+html:root[data-style=comic] :is(body,input,select,textarea,button,h1,h2){font-family:"Comic Sans MS","Comic Neue",cursive}html:root[data-style=comic] :is(input,select,textarea,button,header){border:3px solid #141414;box-shadow:3px 3px 0 #141414}html:root[data-style=comic] header{background:#1d4ed8;border-radius:6px}html:root[data-style=comic] #add{background:#b3140a;color:#fff}
+html:root[data-style=eyes]{--bg:#1f2023;--card:#2a2c30;--ink:#ddd8cc;--mute:#aaa69c;--line:#44464c;--acc:#d9bc7a;--on:#1f2023;color-scheme:dark}
+html:root[data-style=eyes] body{font-size:17px;line-height:1.6}html:root[data-style=eyes] header{background:#2a2c30;color:#ddd8cc}html:root[data-style=eyes] #add{background:#d9bc7a;color:#1f2023;box-shadow:none}
+html:root[data-style=calm]{--bg:#e8f0ec;--card:#f7faf8;--ink:#263b35;--mute:#4f6a61;--line:#bdd3ca;--acc:#356859;--on:#fff;color-scheme:light}
+html:root[data-style=calm] header{background:#cfe3da;color:#263b35;border-radius:24px}html:root[data-style=calm] :is(input,select,textarea,button,#q,#take,#rand){border-radius:16px}html:root[data-style=calm] #add{background:#356859;border-radius:50%;box-shadow:none}
 </style></head><body>
 <main>
 <header><h1>Shelf Notes</h1><p id="stats"></p><svg class="shelf" viewBox="0 0 320 70" aria-hidden="true"><g stroke="#1d2140" stroke-width="2" stroke-linejoin="round"><path fill="#5eead4" d="M12 20h15v44H12z"/><path fill="#fde68a" d="M28 9h19l1 55H29z"/><path fill="#f9a8d4" d="M49 26h13v38H49z"/><path fill="#a5b4fc" d="M70 17l13-4 15 49-13 4z"/><path fill="#fff" d="M116 48h50v8h-50z"/><path fill="#5eead4" d="M112 56h56v8h-56z"/><path fill="#fde68a" d="M188 45h18v12q0 7-9 7t-9-7z"/><path fill="none" d="M206 48q10 0 8 7t-9 5M193 39q-5-5 0-10t0-10"/><path fill="#1d2140" d="M236 22h70v40h-70z"/><path fill="#a5b4fc" d="M242 28h46v28h-46z"/><path fill="none" stroke="#fff" d="M297 32v4M297 44v4"/><path fill="none" d="M255 22l-11-15M262 22l13-17"/></g><path stroke="#fde68a" stroke-width="5" stroke-linecap="round" d="M3 66h314"/></svg></header>
@@ -106,17 +137,15 @@ header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height
 <option value="az">Title A to Z</option><option value="za">Title Z to A</option>
 <option value="date">Date finished</option></select></div>
 <button id="take">Take a note…</button>
-<div class="row"><button id="lay"></button><button id="yr">Year in review</button><button id="theme">Light / dark</button></div>
+<div class="row"><button id="yr">Year in review</button><button id="set">⚙ Settings</button></div>
 <div class="row"><button id="rand">Recommend me something</button></div><p id="net"></p><details id="soon" hidden><summary>Upcoming episodes</summary><div id="soonl"></div></details><button id="remind" hidden>It’s been a month. Back up your list</button><p id="count"></p>
 <div id="list"></div>
-<p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>. Anime ideas from <a href="https://anilist.co">AniList</a>.</small></p>
 <details id="backup"><summary>Backup and restore</summary>
 <label>Import from Goodreads (CSV file)<input type="file" id="gr" accept=".csv,text/csv"></label>
 <p>Your notes are saved only in this browser. Copy the backup text somewhere safe now and then.</p>
 <textarea id="bk" rows="4" aria-label="Backup text"></textarea>
 <div class="row"><button id="exp">Copy backup</button><button id="imp">Restore from text</button></div>
-<div class="row"><button id="down">Save backup file</button></div><label>Restore from a file<input type="file" id="up" accept=".json,application/json"></label>
-<p id="msg" role="status"></p><p><a href="privacy.html">Privacy policy</a></p></details>
+<p id="msg" role="status"></p></details>
 </main>
 <button id="add" class="pri" aria-label="Add note">+</button>
 <dialog id="dlg"><form id="f" method="dialog">
@@ -147,6 +176,7 @@ header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height
 <select id="rg2" aria-label="Genre"><option>Fantasy</option><option>Action</option><option>Adventure</option><option>Romance</option><option>Mystery</option><option>Sci-Fi</option><option>Comedy</option><option>Horror</option><option>Drama</option><option>Thriller</option><option>Historical</option><option>Psychological</option></select></div>
 <div class="row"><button type="button" id="go" class="pri">Get ideas</button><button type="button" id="rclose">Close</button></div>
 <div id="recs"></div><p><a id="rr" target="_blank" rel="noopener" hidden></a></p></dialog>
+<dialog id="sdlg"><h2>Settings</h2><label>Style<select id="sty"><option value="original">Original</option><option value="library">Library</option><option value="neon">Neon night</option><option value="sakura">Sakura</option><option value="terminal">Terminal</option><option value="comic">Comic</option><option value="eyes">Eye saver</option><option value="calm">Soothing</option></select></label><label>View<select id="lay" aria-label="View"><option value="shelf">Bookshelf</option><option value="covers">Covers</option><option value="list">List</option></select></label><div class="row"><button id="theme">Light / dark</button><button id="sc" class="pri">Done</button></div></dialog>
 <dialog id="ydlg"><h2>Year in review</h2><select id="ys" aria-label="Year"></select><div id="yout"></div><button type="button" id="yc">Close</button></dialog>
 <script>
 const $=id=>document.getElementById(id),f=$('f'),KEY='shelfNotes';
@@ -274,9 +304,10 @@ $('take').onclick=()=>{open(null);f.notes.focus()};
 $('arch').onclick=()=>{f.archived.value=f.archived.value?'':'1';$('dlg').close()};
 const tab=v=>{arch=v;$('tn').setAttribute('aria-selected',!v);$('ta').setAttribute('aria-selected',v);$('take').hidden=$('add').hidden=$('rand').hidden=v;render()};
 $('tn').onclick=()=>tab(false);$('ta').onclick=()=>tab(true);
-let one=false;try{one=localStorage.getItem('shelfOne')==='1'}catch(e){}
-const layout=()=>{$('list').classList.toggle('one',one);$('lay').textContent=one?'Grid view':'List view'};
-$('lay').onclick=()=>{one=!one;try{localStorage.setItem('shelfOne',one?'1':'')}catch(e){}layout()};layout();
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const layout=v=>{$('lay').value=v;$('list').classList.toggle('shelf',v==='shelf');$('list').classList.toggle('one',v==='list')};
+$('lay').onchange=()=>{layout($('lay').value);try{localStorage.setItem('shelfView',$('lay').value)}catch(e){}};
+layout(get('shelfView')||(get('shelfOne')==='1'?'list':'shelf'));
 $('tick').onclick=()=>{const t=f.notes;t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+'☐ ';t.focus()};$('all').onclick=()=>{f.status.value='Finished';const last=eps[eps.length-1];
  f.where.value=last?last.k:'Whole series';if(last)ep.value=last.k;
  if(!f.date.value){const d=new Date();f.date.value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -299,9 +330,7 @@ function review(){const y=$('ys').value,d=items.filter(x=>x.status==='Finished'&
 $('yr').onclick=()=>{const now=String(new Date().getFullYear()),ys=[...new Set([now,...items.map(x=>(x.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
  $('ys').replaceChildren(...ys.map(y=>new Option(y,y)));$('ys').value=ys.find(y=>items.some(x=>(x.date||'').startsWith(y)))||now;review();$('ydlg').showModal()};
 $('ys').onchange=review;$('yc').onclick=()=>$('ydlg').close();
-soon();
-$('down').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='shelf-notes-backup.json';a.click();$('msg').textContent='Backup file saved to Downloads.'};
-$('up').onchange=async()=>{const file=$('up').files[0];if(!file)return;$('bk').value=await file.text();$('imp').onclick();$('up').value=''};$('share').onclick=async()=>{const t=f.title.value.trim();if(!t)return;
+soon();$('share').onclick=async()=>{const t=f.title.value.trim();if(!t)return;
  const text='I recommend “'+t+'”'+(f.by.value?' by '+f.by.value:'')+(f.score.value?', '+f.score.value+'/10':'');
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('share').textContent='Copied'}}catch(e){}};
 const dup=()=>{const t=f.title.value.trim().toLowerCase();$('dup').textContent=t&&items.some(x=>x!==editing&&x.title.toLowerCase()===t&&x.type===f.type.value)?'This is already in your list.':''};
@@ -324,8 +353,10 @@ for(const id of['exp','down'])$(id)?.addEventListener('click',()=>{store('shelfB
 $('remind').onclick=()=>{$('backup').open=true;$('backup').scrollIntoView()};remind();
 const theme=t=>{if(t)document.documentElement.dataset.theme=t};theme(store('shelfTheme'));
 $('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),t=cur==='dark'?'light':'dark';theme(t);store('shelfTheme',t)};
+const style=v=>{$('sty').value=v;document.documentElement.dataset.style=v};
+style(store('shelfStyle')||'original');
+$('sty').onchange=()=>{const v=$('sty').value;style(v);store('shelfStyle',v);if(v==='library'||v==='original'){$('lay').value=v==='library'?'shelf':'covers';$('lay').onchange()}};
+$('set').onclick=()=>$('sdlg').showModal();$('sc').onclick=()=>$('sdlg').close();
 render();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-navigator.storage?.persist?.();
 </script>
 </body></html>
