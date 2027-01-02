@@ -177,6 +177,7 @@ html:root[data-style=calm] header{background:#cfe3da;color:#263b35;border-radius
 <div class="row"><button type="button" id="go" class="pri">Get ideas</button><button type="button" id="rclose">Close</button></div>
 <div id="recs"></div><p><a id="rr" target="_blank" rel="noopener" hidden></a></p></dialog>
 <dialog id="sdlg"><h2>Settings</h2><label>Style<select id="sty"><option value="original">Original</option><option value="library">Library</option><option value="neon">Neon night</option><option value="sakura">Sakura</option><option value="terminal">Terminal</option><option value="comic">Comic</option><option value="eyes">Eye saver</option><option value="calm">Soothing</option></select></label><label>View<select id="lay" aria-label="View"><option value="shelf">Bookshelf</option><option value="covers">Covers</option><option value="list">List</option></select></label><div class="row"><button id="theme">Light / dark</button><button id="sc" class="pri">Done</button></div></dialog>
+<dialog id="vdlg"><h2 id="vt" style="overflow-wrap:anywhere"></h2><div id="vb" style="overflow-wrap:anywhere;white-space:pre-wrap"></div><div class="row"><button id="ve" class="pri">Edit</button><button id="vc">Close</button></div></dialog>
 <dialog id="ydlg"><h2>Year in review</h2><select id="ys" aria-label="Year"></select><div id="yout"></div><button type="button" id="yc">Close</button></dialog>
 <script>
 const $=id=>document.getElementById(id),f=$('f'),KEY='shelfNotes';
@@ -211,7 +212,7 @@ function render(){
   if(+x.total){const p=el('span','','prog'),i=el('i','');i.style.width=Math.min(100,(x.done||'').split(',').filter(Boolean).length/x.total*100)+'%';p.append(i);cov.append(p)}
   if(x.score)cov.append(el('span',x.score+'/10','badge '+(x.score>=8?'hi':x.score>=5?'mid':'lo')));
   b.append(cov,el('b',(x.fav?'📌 ':'')+(x.title||'Untitled')),el('span',[x.type,x.status,x.where,x.date,x.loan?x.loan+' '+(x.person||'someone'):'',+x.times>1?x.times+'×':'',x.tags].filter(Boolean).join(', '),'sub'));
-  b.onclick=()=>open(x);
+  b.onclick=()=>view(x);
   let sx=0,sy=0;b.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
   b.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dy)<50){e.preventDefault();x.archived=x.archived?'':'1';save();render()}};
   return b}));
@@ -357,6 +358,11 @@ const style=v=>{$('sty').value=v;document.documentElement.dataset.style=v};
 style(store('shelfStyle')||'original');
 $('sty').onchange=()=>{const v=$('sty').value;style(v);store('shelfStyle',v);if(v==='library'||v==='original'){$('lay').value=v==='library'?'shelf':'covers';$('lay').onchange()}};
 $('set').onclick=()=>$('sdlg').showModal();$('sc').onclick=()=>$('sdlg').close();
+function view(x){$('vt').textContent=x.title||'Untitled';
+ const rows=[['Type',x.type],['Status',x.status],['Score',x.score&&x.score+'/10'],['By',x.by],['Genre',x.genre],['Where you are',x.where],['Finished on',x.date],['Times',+x.times?x.times:''],['Tags',x.tags],['Liked it?',x.liked],['Loan',x.loan&&x.loan+' '+(x.person||'someone')],['Notes',x.notes],['Quotes',x.quotes]];
+ $('vb').replaceChildren(...(x.cover?[pic(x.cover)]:[]),...rows.filter(r=>r[1]).map(([k,v])=>{const p=el('p','');p.append(el('b',k+': '),String(v));return p}));
+ $('ve').onclick=()=>{$('vdlg').close();open(x)};$('vdlg').showModal()}
+$('vc').onclick=()=>$('vdlg').close();
 render();
 </script>
 </body></html>
