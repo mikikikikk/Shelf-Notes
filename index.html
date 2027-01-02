@@ -88,6 +88,8 @@ header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height
 .sw{margin-top:10px;font-size:.9rem;color:var(--mute)}.sw div{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .sw input{appearance:none;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #8886;cursor:pointer}
 .sw input:checked{outline:3px solid var(--acc);outline-offset:2px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.parts button{min-width:46px}
+.prog{position:absolute;left:10px;right:0;top:0;height:6px;background:#0003;z-index:2}.prog i{display:block;height:100%;background:#15803d}
 </style></head><body>
 <main>
 <header><h1>Shelf Notes</h1><p id="stats"></p><svg class="shelf" viewBox="0 0 320 70" aria-hidden="true"><g stroke="#1d2140" stroke-width="2" stroke-linejoin="round"><path fill="#5eead4" d="M12 20h15v44H12z"/><path fill="#fde68a" d="M28 9h19l1 55H29z"/><path fill="#f9a8d4" d="M49 26h13v38H49z"/><path fill="#a5b4fc" d="M70 17l13-4 15 49-13 4z"/><path fill="#fff" d="M116 48h50v8h-50z"/><path fill="#5eead4" d="M112 56h56v8h-56z"/><path fill="#fde68a" d="M188 45h18v12q0 7-9 7t-9-7z"/><path fill="none" d="M206 48q10 0 8 7t-9 5M193 39q-5-5 0-10t0-10"/><path fill="#1d2140" d="M236 22h70v40h-70z"/><path fill="#a5b4fc" d="M242 28h46v28h-46z"/><path fill="none" stroke="#fff" d="M297 32v4M297 44v4"/><path fill="none" d="M255 22l-11-15M262 22l13-17"/></g><path stroke="#fde68a" stroke-width="5" stroke-linecap="round" d="M3 66h314"/></svg></header>
@@ -104,25 +106,34 @@ header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height
 <option value="az">Title A to Z</option><option value="za">Title Z to A</option>
 <option value="date">Date finished</option></select></div>
 <button id="take">Take a note…</button>
-<div class="row"><button id="lay"></button></div>
-<div class="row"><button id="rand">Recommend me something</button></div><p id="net"></p><p id="count"></p>
+<div class="row"><button id="lay"></button><button id="yr">Year in review</button><button id="theme">Light / dark</button></div>
+<div class="row"><button id="rand">Recommend me something</button></div><p id="net"></p><details id="soon" hidden><summary>Upcoming episodes</summary><div id="soonl"></div></details><button id="remind" hidden>It’s been a month. Back up your list</button><p id="count"></p>
 <div id="list"></div>
 <p><small>Suggestions from <a href="https://www.tvmaze.com">TVmaze</a> and <a href="https://openlibrary.org">Open Library</a>. Anime ideas from <a href="https://anilist.co">AniList</a>.</small></p>
-<details><summary>Backup and restore</summary>
+<details id="backup"><summary>Backup and restore</summary>
+<label>Import from Goodreads (CSV file)<input type="file" id="gr" accept=".csv,text/csv"></label>
 <p>Your notes are saved only in this browser. Copy the backup text somewhere safe now and then.</p>
 <textarea id="bk" rows="4" aria-label="Backup text"></textarea>
 <div class="row"><button id="exp">Copy backup</button><button id="imp">Restore from text</button></div>
+<div class="row"><button id="down">Save backup file</button></div><label>Restore from a file<input type="file" id="up" accept=".json,application/json"></label>
 <p id="msg" role="status"></p><p><a href="privacy.html">Privacy policy</a></p></details>
 </main>
 <button id="add" class="pri" aria-label="Add note">+</button>
 <dialog id="dlg"><form id="f" method="dialog">
-<label>Name<input name="title" autocomplete="off"></label><div id="sg"></div><p id="cz"></p><input type="hidden" name="tvid"><input type="hidden" name="cover"><input type="hidden" name="range">
+<label>Name<input name="title" autocomplete="off"></label><div id="sg"></div><p id="dup" role="status"></p><p id="cz"></p><input type="hidden" name="tvid"><input type="hidden" name="cover"><input type="hidden" name="range">
 <div id="epbox" hidden><label>Episode (<span id="rg"></span>)<select id="ep"></select></label><div class="row"><button type="button" id="next">Watched next episode</button></div></div>
 <div class="sw" role="radiogroup" aria-label="Note colour">Note colour<div><input type="radio" name="color" value="" aria-label="Default" title="Default" style="background:#fff" checked><input type="radio" name="color" value="yellow" aria-label="Yellow" title="Yellow" style="background:#fff3b0"><input type="radio" name="color" value="green" aria-label="Green" title="Green" style="background:#d3f3c6"><input type="radio" name="color" value="blue" aria-label="Blue" title="Blue" style="background:#cfe6fb"><input type="radio" name="color" value="pink" aria-label="Pink" title="Pink" style="background:#fbd5e5"><input type="radio" name="color" value="purple" aria-label="Purple" title="Purple" style="background:#e3d7fa"></div></div>
 <input type="hidden" name="archived"><label>Pin to top<select name="fav"><option value="">No</option><option value="★">📌 Yes</option></select></label>
 <div class="row"><label>Type<select name="type"><option>Show</option><option>Anime</option><option>Book</option><option>Novel</option><option>Light novel</option><option>Web novel</option></select></label>
 <label>Score<select name="score"><option value="">Not scored</option></select></label></div>
 <label>Status<select name="status"><option>Finished</option><option>In progress</option><option>Want to</option><option>Dropped</option></select></label>
+<div class="row"><button type="button" id="all">Mark whole series as read / watched</button></div>
+<label>Seasons or volumes in total<input name="total" type="number" min="0" max="60"></label><div id="parts" class="parts"></div><input type="hidden" name="done">
+<label>Times read or watched<input name="times" type="number" min="0"></label>
+<label>Favourite quotes (add the page or episode)<textarea name="quotes" rows="3"></textarea></label>
+<div class="row"><select name="loan" aria-label="Lent or borrowed"><option value="">Not on loan</option><option>Lent to</option><option>Borrowed from</option></select><input name="person" placeholder="Who?" aria-label="Who"></div>
+<div class="row"><button type="button" id="share">Share recommendation</button></div>
+<label>Tags<input name="tags" placeholder="comfort rewatch, from a friend"></label>
 <label>Liked it?<select name="liked"><option value="">Not sure</option><option>Liked</option><option>Didn’t like</option></select></label>
 <label>Author or creator<input name="by"></label>
 <label>Genre<input name="genre"></label>
@@ -136,6 +147,7 @@ header h1{font-size:2rem;letter-spacing:0}.shelf{display:block;width:100%;height
 <select id="rg2" aria-label="Genre"><option>Fantasy</option><option>Action</option><option>Adventure</option><option>Romance</option><option>Mystery</option><option>Sci-Fi</option><option>Comedy</option><option>Horror</option><option>Drama</option><option>Thriller</option><option>Historical</option><option>Psychological</option></select></div>
 <div class="row"><button type="button" id="go" class="pri">Get ideas</button><button type="button" id="rclose">Close</button></div>
 <div id="recs"></div><p><a id="rr" target="_blank" rel="noopener" hidden></a></p></dialog>
+<dialog id="ydlg"><h2>Year in review</h2><select id="ys" aria-label="Year"></select><div id="yout"></div><button type="button" id="yc">Close</button></dialog>
 <script>
 const $=id=>document.getElementById(id),f=$('f'),KEY='shelfNotes';
 let items=[],editing=null,armed=false,arch=false;
@@ -147,7 +159,7 @@ function render(){
  let q=$('q').value.trim().toLowerCase();
  const m=q.match(/^(10|[1-9])\s*\/\s*10$/);
  const r=items.filter(x=>!!x.archived===arch&&(!$('ft').value||x.type===$('ft').value)&&(!$('fs').value||x.status===$('fs').value)&&(!$('fr').value||x.score===$('fr').value)&&
-  (m?x.score===m[1]:[x.title,x.by,x.genre,x.notes,x.status,x.type,x.liked].join(' ').toLowerCase().includes(q)));
+  (m?x.score===m[1]:[x.title,x.by,x.genre,x.notes,x.tags,x.quotes,x.person,x.status,x.type,x.liked].join(' ').toLowerCase().includes(q)));
  const s=$('sort').value,n=x=>x.score?+x.score:null;
  r.sort((a,b)=>{
   if(s==='fav')return (b.fav?1:0)-(a.fav?1:0)||b.id-a.id;
@@ -166,8 +178,9 @@ function render(){
   if(x.cover)cov.append(pic(x.cover));
   else (x.notes||x.title).split('\n').slice(0,6).forEach((line,i)=>{if(!line)return;const s=el('span',line,'ln');
    if(x.notes&&/^[☐☑]/.test(line))s.onclick=e=>{e.stopPropagation();const L=x.notes.split('\n');L[i]=(line[0]==='☐'?'☑':'☐')+line.slice(1);x.notes=L.join('\n');save();render()};cov.append(s)});
+  if(+x.total){const p=el('span','','prog'),i=el('i','');i.style.width=Math.min(100,(x.done||'').split(',').filter(Boolean).length/x.total*100)+'%';p.append(i);cov.append(p)}
   if(x.score)cov.append(el('span',x.score+'/10','badge '+(x.score>=8?'hi':x.score>=5?'mid':'lo')));
-  b.append(cov,el('b',(x.fav?'📌 ':'')+(x.title||'Untitled')),el('span',[x.type,x.status,x.where,x.date].filter(Boolean).join(', '),'sub'));
+  b.append(cov,el('b',(x.fav?'📌 ':'')+(x.title||'Untitled')),el('span',[x.type,x.status,x.where,x.date,x.loan?x.loan+' '+(x.person||'someone'):'',+x.times>1?x.times+'×':'',x.tags].filter(Boolean).join(', '),'sub'));
   b.onclick=()=>open(x);
   let sx=0,sy=0;b.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
   b.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dy)<50){e.preventDefault();x.archived=x.archived?'':'1';save();render()}};
@@ -204,7 +217,7 @@ async function loadEps(){const id=f.tvid.value;eps=[];EP.hidden=true;if(!id)retu
  try{const d=await(await fetch('https://api.tvmaze.com/shows/'+id+'/episodes')).json();if(f.tvid.value!==id||!d.length)return;
   eps=d.map(e=>({k:'S'+e.season+' E'+e.number,n:e.name}));
   f.range.value=new Set(d.map(e=>e.season)).size+' seasons, '+d.length+' episodes';$('rg').textContent=f.range.value;
-  ep.replaceChildren(new Option('Choose episode',''),...eps.map(e=>new Option(e.k+', '+e.n,e.k)));ep.value=f.where.value;EP.hidden=false}catch(e){}}
+  ep.replaceChildren(new Option('Choose episode',''),...eps.map(e=>new Option(e.k+', '+e.n,e.k)));ep.value=f.where.value;EP.hidden=false;if(!f.total.value)f.total.value=new Set(d.map(e=>e.season)).size;parts()}catch(e){}}
 ep.onchange=()=>{if(ep.value)f.where.value=ep.value};
 $('next').onclick=()=>{const i=eps.findIndex(e=>e.k===f.where.value);if(eps[i+1]){f.where.value=ep.value=eps[i+1].k;f.status.value='In progress'}};
 function pic(src){const i=el('img','','cv');i.src=src;i.alt='';i.onerror=()=>i.style.visibility='hidden';return i}
@@ -264,7 +277,53 @@ $('tn').onclick=()=>tab(false);$('ta').onclick=()=>tab(true);
 let one=false;try{one=localStorage.getItem('shelfOne')==='1'}catch(e){}
 const layout=()=>{$('list').classList.toggle('one',one);$('lay').textContent=one?'Grid view':'List view'};
 $('lay').onclick=()=>{one=!one;try{localStorage.setItem('shelfOne',one?'1':'')}catch(e){}layout()};layout();
-$('tick').onclick=()=>{const t=f.notes;t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+'☐ ';t.focus()};
+$('tick').onclick=()=>{const t=f.notes;t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+'☐ ';t.focus()};$('all').onclick=()=>{f.status.value='Finished';const last=eps[eps.length-1];
+ f.where.value=last?last.k:'Whole series';if(last)ep.value=last.k;
+ if(!f.date.value){const d=new Date();f.date.value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+ $('all').textContent='Marked ✓ (tap Done to save)'};
+$('dlg').addEventListener('close',()=>$('all').textContent='Mark whole series as read / watched');const doneSet=v=>new Set((v||'').split(',').filter(Boolean));
+function parts(){const n=Math.min(+f.total.value||0,60),set=doneSet(f.done.value);
+ $('parts').replaceChildren(...Array.from({length:n},(_,i)=>{const k=String(i+1),b=el('button',(set.has(k)?'✓ ':'')+k,set.has(k)?'pri':'');b.type='button';
+  b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);f.done.value=[...set].filter(v=>v<=n||+v<=n).join(',');parts()};return b}))}
+f.total.oninput=parts;
+const open0=open;open=x=>{f.done.value='';open0(x);parts()};
+$('all').addEventListener('click',()=>{const n=Math.min(+f.total.value||0,60);f.done.value=Array.from({length:n},(_,i)=>i+1).join(',');if(!+f.times.value)f.times.value=1;parts()});
+async function soon(){const seen=new Set(),list=items.filter(x=>x.tvid&&x.status!=='Dropped'&&!x.archived&&!seen.has(x.tvid)&&seen.add(x.tvid)).slice(0,18);
+ const r=await Promise.all(list.map(async x=>{try{const d=await(await fetch('https://api.tvmaze.com/shows/'+x.tvid+'?embed=nextepisode')).json(),e=d._embedded?.nextepisode;return e?{t:x.title,e}:null}catch(e){return null}}));
+ const u=r.filter(Boolean).sort((a,b)=>(a.e.airdate||'').localeCompare(b.e.airdate||''));
+ $('soon').hidden=!u.length;$('soonl').replaceChildren(...u.map(o=>el('p',o.t+': S'+o.e.season+' E'+o.e.number+', '+(o.e.airdate||'date not set'))))}
+function review(){const y=$('ys').value,d=items.filter(x=>x.status==='Finished'&&(x.date||'').startsWith(y)),s=d.filter(x=>x.score).sort((a,b)=>b.score-a.score),g={},t={};
+ for(const x of d){t[x.type]=(t[x.type]||0)+1;for(const k of(x.genre||'').split(',')){const n=k.trim();if(n)g[n]=(g[n]||0)+1}}
+ const lines=d.length?['Finished: '+d.length,Object.entries(t).map(([k,v])=>k+': '+v).join(', '),s.length?'Average score: '+(s.reduce((a,x)=>a+ +x.score,0)/s.length).toFixed(1):'',s.length?'Top: '+s.slice(0,3).map(x=>x.title+' ('+x.score+'/10)').join(', '):'',Object.keys(g).length?'Favourite genres: '+Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).join(', '):'']:['Nothing with a finish date in '+y+' yet.'];
+ $('yout').replaceChildren(...lines.filter(Boolean).map(l=>el('p',l)))}
+$('yr').onclick=()=>{const now=String(new Date().getFullYear()),ys=[...new Set([now,...items.map(x=>(x.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
+ $('ys').replaceChildren(...ys.map(y=>new Option(y,y)));$('ys').value=ys.find(y=>items.some(x=>(x.date||'').startsWith(y)))||now;review();$('ydlg').showModal()};
+$('ys').onchange=review;$('yc').onclick=()=>$('ydlg').close();
+soon();
+$('down').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='shelf-notes-backup.json';a.click();$('msg').textContent='Backup file saved to Downloads.'};
+$('up').onchange=async()=>{const file=$('up').files[0];if(!file)return;$('bk').value=await file.text();$('imp').onclick();$('up').value=''};$('share').onclick=async()=>{const t=f.title.value.trim();if(!t)return;
+ const text='I recommend “'+t+'”'+(f.by.value?' by '+f.by.value:'')+(f.score.value?', '+f.score.value+'/10':'');
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('share').textContent='Copied'}}catch(e){}};
+const dup=()=>{const t=f.title.value.trim().toLowerCase();$('dup').textContent=t&&items.some(x=>x!==editing&&x.title.toLowerCase()===t&&x.type===f.type.value)?'This is already in your list.':''};
+f.addEventListener('input',dup);f.addEventListener('change',dup);
+$('dlg').addEventListener('close',()=>{$('dup').textContent='';$('share').textContent='Share recommendation'});
+function csv(s){const rows=[[]];let c='',q=false;for(let i=0;i<s.length;i++){const ch=s[i];
+ if(q){if(ch!=='"')c+=ch;else if(s[i+1]==='"'){c+='"';i++}else q=false}
+ else if(ch==='"')q=true;else if(ch===','){rows.at(-1).push(c);c=''}else if(ch==='\n'){rows.at(-1).push(c.replace(/\r$/,''));c='';rows.push([])}else c+=ch}
+ rows.at(-1).push(c);return rows}
+$('gr').onchange=async()=>{const file=$('gr').files[0];if(!file)return;const [head,...rows]=csv(await file.text()),col=(r,n)=>r[head.indexOf(n)]||'';
+ if(!head.includes('Title')||!head.includes('Exclusive Shelf')){$('msg').textContent='That is not a Goodreads export file.';return}
+ const have=new Set(items.map(x=>x.title.toLowerCase()));let n=0;
+ for(const r of rows){const title=col(r,'Title');if(!title||have.has(title.toLowerCase()))continue;have.add(title.toLowerCase());const s=+col(r,'My Rating');
+  items.push({id:Date.now()+n,type:'Book',title,by:col(r,'Author'),score:s?String(s*2):'',date:col(r,'Date Read').replaceAll('/','-'),status:{read:'Finished','to-read':'Want to'}[col(r,'Exclusive Shelf')]||'In progress',notes:''});n++}
+ if(save())$('msg').textContent='Imported '+n+' books.';$('gr').value='';render()};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+if(!store('shelfBackup'))store('shelfBackup',String(Date.now()));
+const remind=()=>$('remind').hidden=!(items.length>2&&Date.now()-+store('shelfBackup')>30*864e5);
+for(const id of['exp','down'])$(id)?.addEventListener('click',()=>{store('shelfBackup',String(Date.now()));remind()});
+$('remind').onclick=()=>{$('backup').open=true;$('backup').scrollIntoView()};remind();
+const theme=t=>{if(t)document.documentElement.dataset.theme=t};theme(store('shelfTheme'));
+$('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),t=cur==='dark'?'light':'dark';theme(t);store('shelfTheme',t)};
 render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
