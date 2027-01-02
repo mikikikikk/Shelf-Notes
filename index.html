@@ -121,6 +121,7 @@ html:root[data-style=eyes]{--bg:#1f2023;--card:#2a2c30;--ink:#ddd8cc;--mute:#aaa
 html:root[data-style=eyes] body{font-size:17px;line-height:1.6}html:root[data-style=eyes] header{background:#2a2c30;color:#ddd8cc}html:root[data-style=eyes] #add{background:#d9bc7a;color:#1f2023;box-shadow:none}
 html:root[data-style=calm]{--bg:#e8f0ec;--card:#f7faf8;--ink:#263b35;--mute:#4f6a61;--line:#bdd3ca;--acc:#356859;--on:#fff;color-scheme:light}
 html:root[data-style=calm] header{background:#cfe3da;color:#263b35;border-radius:24px}html:root[data-style=calm] :is(input,select,textarea,button,#q,#take,#rand){border-radius:16px}html:root[data-style=calm] #add{background:#356859;border-radius:50%;box-shadow:none}
+body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:2;background:var(--bg);pointer-events:none}body::before{top:0;height:env(safe-area-inset-top,0px)}body::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 </style></head><body>
 <main>
 <header><h1>Shelf Notes</h1><p id="stats"></p><svg class="shelf" viewBox="0 0 320 70" aria-hidden="true"><g stroke="#1d2140" stroke-width="2" stroke-linejoin="round"><path fill="#5eead4" d="M12 20h15v44H12z"/><path fill="#fde68a" d="M28 9h19l1 55H29z"/><path fill="#f9a8d4" d="M49 26h13v38H49z"/><path fill="#a5b4fc" d="M70 17l13-4 15 49-13 4z"/><path fill="#fff" d="M116 48h50v8h-50z"/><path fill="#5eead4" d="M112 56h56v8h-56z"/><path fill="#fde68a" d="M188 45h18v12q0 7-9 7t-9-7z"/><path fill="none" d="M206 48q10 0 8 7t-9 5M193 39q-5-5 0-10t0-10"/><path fill="#1d2140" d="M236 22h70v40h-70z"/><path fill="#a5b4fc" d="M242 28h46v28h-46z"/><path fill="none" stroke="#fff" d="M297 32v4M297 44v4"/><path fill="none" d="M255 22l-11-15M262 22l13-17"/></g><path stroke="#fde68a" stroke-width="5" stroke-linecap="round" d="M3 66h314"/></svg></header>
@@ -363,6 +364,9 @@ function view(x){$('vt').textContent=x.title||'Untitled';
  $('vb').replaceChildren(...(x.cover?[pic(x.cover)]:[]),...rows.filter(r=>r[1]).map(([k,v])=>{const p=el('p','');p.append(el('b',k+': '),String(v));return p}));
  $('ve').onclick=()=>{$('vdlg').close();open(x)};$('vdlg').showModal()}
 $('vc').onclick=()=>$('vdlg').close();
+const bar=document.head.appendChild(document.createElement('meta'));bar.name='theme-color';
+const tint=()=>bar.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+new MutationObserver(tint).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);tint();
 render();
 </script>
 </body></html>
